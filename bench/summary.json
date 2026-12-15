@@ -1,0 +1,14 @@
+{
+ "searches": 100,
+ "found": 100,
+ "calls_mean": 2.1,
+ "calls_hist": {
+  "2": 93,
+  "3": 4,
+  "4": 3
+ },
+ "iou_mean_hits": 0.772,
+ "cost_total_usd": 0.3518,
+ "errors": 0,
+ "retries": 18
+}

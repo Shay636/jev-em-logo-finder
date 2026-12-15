@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jev EM logo search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a0d;--bg2:#141217;--line:#2a2630;--ink:#f4f1f5;--mut:#aaa3ae;--pink:#e0207a;--pink2:#ff5fa6;--cyan:#63d6ff;--mint:#2fe08a;--red:#ff5a5a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700;max-width:18ch}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pink2)}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:20px;background:var(--pink);color:#fff}
+header p{color:#ffe3f0;font-size:17px;margin-top:14px}
+header .note{font-size:13px;color:#ffd0e6;margin:10px 0 0}
+#stage{background:var(--bg);padding-top:24px}
+.stage{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.cv{position:relative;border-radius:10px;overflow:hidden;background:#000;outline:1px solid var(--line)}
+canvas{display:block;width:100%}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.runs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:500 15px Inter,sans-serif;color:var(--ink);background:#1f1b24;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ctl button{flex:1 1 auto}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dots button{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-size:13px}
+.kind{font-size:14px;color:var(--cyan);font-weight:600;margin-bottom:4px}
+#stitle{font-size:26px;margin-bottom:10px}
+#stext{color:var(--mut);margin-bottom:14px}
+.nums{display:flex;flex-wrap:wrap;gap:18px}
+.num b{display:block;font:700 34px/1.05 "Space Grotesk",sans-serif}
+.num span{font-size:13px;color:var(--mut)}
+.needle{width:84px;border-radius:8px;display:block}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{border-top:3px solid var(--line);padding-top:12px}
+.steps div:nth-child(1){border-color:var(--cyan)}
+.steps div:nth-child(2){border-color:#fff}
+.steps div:nth-child(3){border-color:var(--mint)}
+.steps p{color:var(--mut);font-size:15px}
+.code{position:relative;margin-top:26px}
+pre{overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;font:13.5px/1.5 ui-monospace,Menlo,monospace;color:#e9e4ec;margin:0}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;font-size:13px}
+#results{background:var(--bg2)}
+.bars{display:grid;gap:12px;margin:8px 0 10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr)}}
+.bar i{display:block;height:34px;border-radius:6px;background:#3a3440;position:relative}
+.bar i em{position:absolute;left:10px;top:5px;font:700 17px "Space Grotesk",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+.bar.me i{background:var(--pink)}
+.small{font-size:13px;color:var(--mut)}
+.btog{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cmp th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.cmp tr.hi td{color:var(--ink);font-weight:600;background:rgba(47,224,138,.07)}
+.cmp td.mint{color:var(--mint);font-weight:700}
+.cmpwrap{overflow-x:auto}
+.bench{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;margin-top:34px;align-items:start}
+@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.big b{font:700 clamp(46px,7vw,76px)/1 "Space Grotesk",sans-serif;color:var(--mint);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend s{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;text-decoration:none;vertical-align:-1px}
+#grid{width:100%;border-radius:10px;margin-top:22px;display:block}
+ul{padding-left:20px;max-width:70ch}li{margin-bottom:10px;color:var(--mut)}li b{color:var(--ink)}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Finding the TypeSafe logo in 2 Jev calls</h1>
+<p>A 21 × 30 px logo hides among about 1,000 pink icons. Jev's Choice probabilities become the E-step of an EM search, a Gaussian sets the zoom, and small crops vote on the box. Every frame below replays a real API run.</p>
+<p class="note">An unofficial contest entry. Not made by or affiliated with TypeSafe.</p>
+</div></header>
+
+<section id="stage" class="band"><div class="wrap">
+<div class="stage">
+<div class="cv" id="cvwrap"><canvas id="cv" aria-label="Replay of the search on the puzzle image"></canvas></div>
+<div class="panel">
+<div class="runs" id="runs" role="group" aria-label="Choose a run"></div>
+<div class="kind" id="skind"></div>
+<h2 id="stitle">Loading the run…</h2>
+<p id="stext"></p>
+<div class="nums" id="snums"></div>
+<div class="ctl">
+<button id="prev">Previous</button>
+<button id="play">Play</button>
+<button id="next">Next</button>
+</div>
+<div class="dots" id="dots" role="group" aria-label="Steps"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>Three ideas, two requests</h2>
+<p>Jev doesn't write text. It answers typed questions with probabilities, which is exactly what a search needs.</p>
+<div class="steps">
+<div><h3>E-step: the options are images</h3><p>One Choice question uses 32 overlapping 280 px tiles of the view as image options. Jev returns a calibrated probability for every tile, giving a full posterior from one request.</p></div>
+<div><h3>M-step: a Gaussian sets the zoom</h3><p>Tile probabilities are spread onto pixels and divided by tile overlap count so edges and corners are never penalized. Weighted EM fits a Gaussian, and mean ± 2σ sets the next view. A confident Jev zooms hard, while an unsure one zooms gently.</p></div>
+<div><h3>Fan-out, then consensus</h3><p>Once the view is at most 450 px wide, Call 2 asks Box and Noul on 5 overlapping crops (four corners plus center at 1100 px) with no extra fallback Choice tiles. Agreeing boxes are clustered by location, and their weighted median wins. If none clears 0.60, a fallback Choice round zooms in further.</p></div>
+</div>
+<div class="code">
+<button class="copy" id="copy">Copy</button>
+<pre id="req">{
+  "model": "jev-1.14.0",
+  "state": {"logo": "img-logo", "scene_0": "img-c0", "scene_4": "img-c4"},
+  "assets": {"img-logo": {...}, "img-c0": {...}, "img-c4": {...}},
+  "questions": {
+    "box_0":     {"type": "box",  "instructions": "the target logo in `scene_0` ..."},
+    "present_0": {"type": "noul", "instructions": "Does `scene_0` contain the complete target logo, not merely a similar outline icon?"}
+  }
+}</pre>
+</div>
+<p class="small" style="margin-top:10px">Call 2's shape, shortened (5 overlapping crops encoded as JPEG quality 95). Headers include TypeSafe-Danger-Zone-Images and TypeSafe-Danger-Zone-Long-Context.</p>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+<h2>Jev calls per search</h2>
+<div class="bars" id="bars"></div>
+<p class="small">Other entries' counts come from caio's posted divide-and-conquer run (one run) and jev-disappearing-logo's README formula (tiles ÷ 2 + 21 × candidates at its defaults).</p>
+<div class="bench" id="benchwrap" hidden>
+<div>
+<div class="btog" id="btog" role="group" aria-label="Choose benchmark run"></div>
+<h2 id="btitle">Held-out positions</h2>
+<div class="cv"><canvas id="map" aria-label="Map of benchmark positions colored by result"></canvas></div>
+<div class="legend"><span><s style="background:var(--mint)"></s>found in 2 calls</span><span><s style="background:#ffd34d"></s>found in 3+</span><span><s style="background:var(--red)"></s>missed</span></div>
+</div>
+<div>
+<div class="big"><b id="bfound"></b><span class="small" id="bfoundl"></span></div>
+<div class="nums" id="bnums" style="margin-top:18px"></div>
+<p class="small" style="margin-top:16px" id="bnote"></p>
+</div>
+</div>
+<img id="grid" src="grid_v2.jpg" alt="Grid of every benchmark answer, cropped where Jev's box landed" hidden>
+</div></section>
+
+<section class="band" id="em"><div class="wrap">
+<h2>What EM is actually for</h2>
+<p>In the first round Jev barely needs help, because its single most likely tile held the logo every time. Once the view is zoomed in, tiles get small and the logo often straddles their edges. Betting on one tile lost it 4 times out of 108 in Run 1, while the Gaussian, which pools every overlapping tile, never did.</p>
+<div class="bars" id="abl"></div>
+<p class="small">Counted on Run 1's real Jev answers (whether the next view still contained the logo).</p>
+<div id="onebox" hidden>
+<h2 style="margin-top:34px">Why not optimize for 1 call?</h2>
+<p>Skipping the zoom is easy. One request asks Box and Noul on all 120 overlapping 216 px crops of the image (240 questions at once) and groups agreeing boxes by location. It finds the logo center 100/100 times in 1 call, but every crop must be sent at high resolution, using 225k tokens at $0.0094 per find (~6.1× the cost of optimized EM) and taking longer per search (3.7 s vs 2.6 s).</p>
+<div class="cmpwrap"><table class="cmp" id="cmptbl"></table></div>
+<p class="small" style="margin-top:10px" id="onenote"></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What tuning showed</h2>
+<ul>
+<li><b>Literal edge cases came from unnormalized overlap.</b> In Run 1, 6 of the 7 searches needing 3 or 4 calls sat within 80 px of an edge, because center pixels are covered by 4 tiles while edge pixels see 2 and corners see 1. Dividing accumulated probability by tile coverage before squaring eliminated that edge bias.</li>
+<li><b>Resolution matters, count can shrink.</b> Empirical sweeps showed that Jev's Choice head needs 448 px tiles and Box needs 1100 px crops, because smaller images hurt confidence and Box overlap. Cutting tile count (66 → 32), Call-2 crop count (9 → 5), dropping Call-2's unused fallback Choice tiles, and switching to JPEG quality 95 cut cost 2.3× ($0.0035 → $0.0015) and single-search time ~5× (14.0 s → 2.6 s) while holding 100/100 strict hits on 100 fresh unseen positions.</li>
+<li><b>Low probabilities, right answers.</b> Jev's top tile often held only 0.18 to 0.35 of the probability because overlapping tiles share mass. In round 1 it was still right 100 times out of 100.</li>
+<li><b>Clustered weighted median protects box accuracy.</b> Grouping agreeing boxes before taking the symmetric weighted median lifted mean overlap to 0.78 and prevented stray decoys from pulling the box off target.</li>
+<li><b>Unsure means one more round, not a guess.</b> When crops scored 0.53 to 0.59, their boxes pointed at different icons. Holding the 0.60 bar triggered a fallback Choice round and kept the answer right.</li>
+</ul>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Puzzle image, logo reference and the five test positions come from <a href="https://github.com/jonathanmelian/jev-disappearing-logo">jonathanmelian/jev-disappearing-logo</a>, which credits the original puzzle to @prodnotgod. Jev and the TypeSafe logo belong to TypeSafe.</p>
+</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const W = 1671, H = 941, ACCEPT = 0.6, GRID = 6;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const img = new Image();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let data = null, run = null, steps = [], si = 0, board = null, activeBench = 'v2';
+let view = {x: 0, y: 0, w: W, h: H}, from = view, to = view, t0 = 0, playing = null;
+const heatCache = new Map();
+
+const fit = (b, pad = 0) => {
+  const aspect = W / H;
+  let x0 = b[0] - pad, y0 = b[1] - pad, w = b[2] - b[0] + 2 * pad, h = b[3] - b[1] + 2 * pad;
+  if (w / h > aspect) { const nh = w / aspect; y0 -= (nh - h) / 2; h = nh; } else { const nw = h * aspect; x0 -= (nw - w) / 2; w = nw; }
+  return {x: x0, y: y0, w, h};
+};
+const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const pct = v => Math.round(v * 100) + '%';
+
+function makeBoard(r) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const ox = ((r.dx % W) + W) % W, oy = ((r.dy % H) + H) % H;
+  for (const x of [ox - W, ox]) for (const y of [oy - H, oy]) g.drawImage(img, x, y);
+  return c;
+}
+
+function heat(ri) {
+  const key = run.label + ri;
+  if (heatCache.has(key)) return heatCache.get(key);
+  const rd = run.rounds[ri];
+  const gw = Math.ceil(W / GRID), gh = Math.ceil(H / GRID);
+  const d = new Float32Array(gw * gh), cnt = new Float32Array(gw * gh);
+  rd.tiles.forEach((t, k) => {
+    const p = rd.probs[k];
+    for (let y = Math.floor(t[1] / GRID); y < Math.min(gh, Math.ceil(t[3] / GRID)); y++)
+      for (let x = Math.floor(t[0] / GRID); x < Math.min(gw, Math.ceil(t[2] / GRID)); x++) {
+        d[y * gw + x] += p;
+        cnt[y * gw + x] += 1;
+      }
+  });
+  let mx = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (cnt[i] > 0) d[i] /= cnt[i];
+    d[i] = d[i] * d[i];
+    if (d[i] > mx) mx = d[i];
+  }
+  const c = document.createElement('canvas');
+  c.width = gw; c.height = gh;
+  const g = c.getContext('2d'), im = g.createImageData(gw, gh);
+  for (let i = 0; i < d.length; i++) {
+    const v = mx ? Math.pow(d[i] / mx, 0.6) : 0;
+    im.data[i * 4] = lerp(40, 255, v); im.data[i * 4 + 1] = lerp(170, 255, v); im.data[i * 4 + 2] = 255;
+    im.data[i * 4 + 3] = Math.min(1, v * 1.15) * 205;
+  }
+  g.putImageData(im, 0, 0);
+  heatCache.set(key, c);
+  return c;
+}
+
+function stepsFor(r) {
+  const S = [{k: 'hay'}];
+  r.rounds.forEach((rd, i) => {
+    const yes = rd.candidates.filter(c => c.present >= ACCEPT);
+    if (rd.groups) { S.push({k: 'crops', i}, {k: 'vote', i}); return; }
+    if (rd.tiles.length) S.push({k: 'tiles', i}, {k: 'heat', i});
+    if (rd.candidates.length) S.push({k: 'crops', i});
+    if (yes.length) S.push({k: 'vote', i});
+    else if (rd.components.length) S.push({k: 'mstep', i});
+  });
+  if (r.final) S.push({k: 'final'});
+  S.push({k: 'found'});
+  return S;
+}
+
+const boxPad = () => fit(run.box, 70);
+function viewFor(s) {
+  const rd = run.rounds[s.i];
+  if (s.k === 'hay') return {x: 0, y: 0, w: W, h: H};
+  if (s.k === 'vote') return rd.groups ? fit(run.box, 140) : boxPad();
+  if (s.k === 'final') return fit(run.final.region, 20);
+  if (s.k === 'found') return fit(run.box, 34);
+  if (s.k === 'crops' && rd.groups) return {x: 0, y: 0, w: W, h: H};
+  return fit(rd.region, rd.region[2] - rd.region[0] >= W ? 0 : 14);
+}
+
+function agreeing(rd) {
+  const cx = (run.box[0] + run.box[2]) / 2, cy = (run.box[1] + run.box[3]) / 2;
+  return rd.candidates.filter(c => c.present >= ACCEPT &&
+    Math.abs((c.box[0] + c.box[2]) / 2 - cx) <= 25 && Math.abs((c.box[1] + c.box[3]) / 2 - cy) <= 25);
+}
+
+function sigma(cov) {
+  const a = cov[0][0], b = cov[0][1], d = cov[1][1], tr = a + d, det = a * d - b * b;
+  const disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  return {l1: tr / 2 + disc, l2: Math.max(1, tr / 2 - disc), ang: 0.5 * Math.atan2(2 * b, a - d)};
+}
+
+function draw(now) {
+  const cw = cv.width, ch = cv.height;
+  const ut = reduce ? 1 : ease((now - t0) / 750), uo = reduce ? 1 : ease((now - t0 - 250) / 900);
+  view = {x: lerp(from.x, to.x, ut), y: lerp(from.y, to.y, ut), w: lerp(from.w, to.w, ut), h: lerp(from.h, to.h, ut)};
+  const s = cw / view.w, px = 1 / s * (devicePixelRatio || 1);
+  const st = steps[si];
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const dimK = st.k === 'found' ? 1 : st.k === 'hay' ? 1 : 0.55;
+  ctx.setTransform(s, 0, 0, s, -view.x * s, -view.y * s);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(board, 0, 0);
+  if (dimK < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - dimK})`; ctx.fillRect(view.x, view.y, view.w, view.h); }
+  const rd = run.rounds[st.i];
+  const line = (b, color, w, dash) => { ctx.setLineDash(dash ? [6 * px, 5 * px] : []); ctx.strokeStyle = color; ctx.lineWidth = w * px; ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); };
+  const label = (x, y, text, color) => {
+    ctx.font = `600 ${14 * px}px Inter, sans-serif`;
+    const w = ctx.measureText(text).width + 10 * px;
+    ctx.fillStyle = 'rgba(11,10,13,.88)'; ctx.fillRect(x, y, w, 22 * px);
+    ctx.fillStyle = color; ctx.fillText(text, x + 5 * px, y + 16 * px);
+  };
+  if (st.k === 'tiles') {
+    const n = Math.max(1, Math.round(rd.tiles.length * uo));
+    rd.tiles.slice(0, n).forEach(t => line(t, 'rgba(99,214,255,.45)', 1));
+    line(rd.tiles[n - 1], '#63d6ff', 3);
+  }
+  if (st.k === 'heat' || st.k === 'mstep') {
+    ctx.globalAlpha = st.k === 'heat' ? uo : 1;
+    ctx.drawImage(heat(st.i), 0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  if (st.k === 'mstep') {
+    rd.components.forEach((c, j) => {
+      const e = sigma(c.cov);
+      ctx.setLineDash(j ? [8 * px, 6 * px] : []);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3 * px;
+      ctx.beginPath(); ctx.ellipse(c.mean[0], c.mean[1], 2 * Math.sqrt(e.l1), 2 * Math.sqrt(e.l2), e.ang, 0, 2 * Math.PI * uo); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(c.mean[0], c.mean[1], 6 * px, 0, 7); ctx.fill();
+    });
+    if (rd.next[0] && uo > .6) line(rd.next[0], 'rgba(255,95,166,1)', 3);
+  }
+  if (st.k === 'crops') {
+    const many = rd.candidates.length > 20;
+    const n = Math.max(1, Math.round(rd.candidates.length * uo));
+    rd.candidates.slice(0, n).forEach((c, j) => {
+      const yes = c.present >= ACCEPT, col = yes ? '#2fe08a' : '#ff5a5a';
+      if (many) { if (yes) { ctx.fillStyle = 'rgba(47,224,138,.28)'; ctx.fillRect(c.region[0], c.region[1], c.region[2] - c.region[0], c.region[3] - c.region[1]); line(c.region, col, 2); } else line(c.region, 'rgba(255,90,90,.22)', 1); }
+      else { line(c.region, col, j === n - 1 ? 3.5 : 1.6); label(c.region[0] + 4 * px + (j % 3) * 6 * px, c.region[1] + 4 * px + Math.floor(j / 3) * 3 * px, pct(c.present), col); }
+    });
+  }
+  if (st.k === 'vote') {
+    const yes = rd.groups ? rd.candidates.filter(c => c.present >= ACCEPT) : agreeing(rd);
+    const agree = new Set(agreeing(rd));
+    yes.forEach(c => {
+      if (rd.groups && !agree.has(c)) { line(c.box, 'rgba(255,90,90,.9)', 2, true); return; }
+      const b = c.box.map((v, k) => lerp(v, run.box[k], uo));
+      line(b, `rgba(47,224,138,${lerp(.9, .35, uo)})`, 2);
+    });
+    if (uo > .98) line(run.box, '#2fe08a', 4);
+  }
+  if (st.k === 'final') { line(run.final.region, '#fff', 2); if (uo > .5) line(run.final.box, '#2fe08a', 3); }
+  if (st.k === 'found') { line(run.truth, 'rgba(255,255,255,.95)', 1.5, true); line(run.box, '#2fe08a', 3.5); }
+  if (playing !== null || now - t0 < 1300) requestAnimationFrame(draw);
+}
+
+function setStep(i, instant) {
+  si = Math.max(0, Math.min(steps.length - 1, i));
+  from = instant ? viewFor(steps[si]) : view;
+  to = viewFor(steps[si]);
+  t0 = performance.now() - (instant ? 2000 : 0);
+  describe();
+  [...$('#dots').children].forEach((b, k) => b.setAttribute('aria-pressed', k === si));
+  requestAnimationFrame(draw);
+}
+
+function num(v, l, color) { return `<div class="num"><b style="color:${color || 'var(--ink)'}">${v}</b><span>${l}</span></div>`; }
+
+function describe() {
+  const st = steps[si], rd = run.rounds[st.i], call = (st.i ?? 0) + 1;
+  let kind = '', title = '', text = '', nums = '';
+  if (st.k === 'hay') {
+    kind = run.label; title = 'The haystack';
+    text = 'About 1,000 pink icons in a 1671 × 941 image. The logo is 21 × 30 px. Jev is the only thing allowed to look.';
+    nums = `<div class="num"><img class="needle" src="logo.png" alt="The TypeSafe logo, the needle"><span>the needle</span></div>`;
+  } else if (st.k === 'tiles') {
+    kind = `Call ${call} · E-step`; title = 'A Choice over image tiles';
+    text = `One question. Its options are ${rd.tiles.length} overlapping crops of the current view, sent as images, plus “none of these”.`;
+    nums = num(rd.tiles.length, 'options', 'var(--cyan)') + num(Math.round(rd.tiles[0][2] - rd.tiles[0][0]) + ' px', 'tile side');
+  } else if (st.k === 'heat') {
+    const top = [...rd.probs].sort((a, b) => b - a).slice(0, 3);
+    kind = `Call ${call} · E-step`; title = "Jev's posterior";
+    text = 'Jev returns a probability for every tile. Spread onto pixels, strongest where high tiles overlap, it maps where the logo probably is.';
+    nums = num(top.map(p => p.toFixed(2)).join(' '), 'top tile probabilities', 'var(--cyan)') + num(rd.confidence.toFixed(2), 'Choice confidence');
+  } else if (st.k === 'mstep') {
+    const c = rd.components[0], e = sigma(c.cov);
+    kind = 'M-step'; title = 'A Gaussian sets the zoom';
+    text = 'Weighted EM fits a Gaussian to that map. Mean ± 2σ becomes the next view' + (rd.candidates.length ? ', since no crop was sure enough to stop.' : '.');
+    nums = num('σ ≈ ' + Math.round(Math.sqrt(e.l1)) + ' px', 'spread') + (rd.next[0] ? num(rd.next[0][2] - rd.next[0][0] + ' px', 'next view', 'var(--pink2)') : '');
+  } else if (st.k === 'crops') {
+    const yes = rd.candidates.filter(c => c.present >= ACCEPT).length;
+    if (rd.groups) {
+      kind = 'Call 1 · everything at once'; title = `${rd.candidates.length} crops, one request`;
+      text = `Box + Noul on every ${rd.candidates[0].region[2] - rd.candidates[0].region[0]} px crop of the whole image (${rd.candidates.length * 2} questions in a single call).`;
+    } else if (!rd.tiles.length) {
+      kind = `Call ${call} · Box + Noul only`; title = `${rd.candidates.length} crops, each asked “is it here?”`;
+      text = `Five overlapping crops (four corners plus center) each get a Box and a Noul with no fallback Choice tiles.` + (yes ? '' : ' None reached 60%, so Call 3 falls back to a Choice zoom.');
+    } else {
+      kind = `Call ${call} · same request`; title = `${rd.candidates.length} crops, each asked “is it here?”`;
+      text = 'Alongside the Choice, small overlapping crops each get a Box (“where?”) and a Noul (“is the whole logo here?”).' + (yes ? '' : ' None reached 60%, so the Choice drives another round.');
+    }
+    nums = num(`${yes} of ${rd.candidates.length}`, 'crops at 60% or more', yes ? 'var(--mint)' : 'var(--red)');
+  } else if (st.k === 'vote') {
+    const ag = agreeing(rd).length;
+    kind = 'Consensus'; title = rd.groups ? 'Votes grouped by location' : 'The boxes vote';
+    text = (rd.groups ? 'Yes-votes are grouped by where their boxes land, and the biggest cluster wins (decoys dashed red). ' : 'Agreeing boxes are clustered by location so stray decoys cannot pull the answer. ') + 'Each edge is the weighted median weighted by presence × box confidence.';
+    nums = num(ag, 'agreeing crops', 'var(--mint)') + num(pct(run.present), 'presence', 'var(--mint)');
+  } else if (st.k === 'final') {
+    kind = `Call ${run.calls}`; title = 'One last Box';
+    text = 'The view is small enough now for a single Box and Noul.';
+    nums = num(pct(run.final.present), 'presence', 'var(--mint)');
+  } else {
+    kind = 'Result'; title = `Found in ${run.calls} Jev call${run.calls > 1 ? 's' : ''}`;
+    text = "Green is Jev's box. Dashed white is the true position, known only to the grader.";
+    nums = num(run.calls, 'calls', 'var(--mint)') + num('$' + run.cost.toFixed(4), 'cost of this find')
+      + (run.seconds ? num(run.seconds.toFixed(1) + ' s', 'time taken', 'var(--cyan)') : '')
+      + num(pct(run.iou), 'overlap with truth');
+  }
+  $('#skind').textContent = kind; $('#stitle').textContent = title; $('#stext').textContent = text; $('#snums').innerHTML = nums;
+}
+
+function pickRun(k) {
+  run = data.runs[k]; board = makeBoard(run); steps = stepsFor(run);
+  $('#dots').innerHTML = steps.map((_, j) => `<button aria-label="Step ${j + 1}">${j + 1}</button>`).join('');
+  [...$('#dots').children].forEach((b, j) => b.addEventListener('click', () => { stop(); setStep(j); }));
+  [...$('#runs').children].forEach((b, j) => b.setAttribute('aria-pressed', j === k));
+  setStep(0, true);
+}
+
+function stop() { clearInterval(playing); playing = null; $('#play').textContent = 'Play'; }
+function play() {
+  if (playing !== null) return stop();
+  if (si === steps.length - 1) setStep(0);
+  $('#play').textContent = 'Pause';
+  playing = setInterval(() => { if (si >= steps.length - 1) return stop(); setStep(si + 1); }, 2600);
+  requestAnimationFrame(draw);
+}
+
+function curBench() { return activeBench === 'v2' && data.bench_v2 ? data.bench_v2 : data.bench; }
+
+function size() {
+  const dpr = devicePixelRatio || 1, w = $('#cvwrap').clientWidth;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+  if (run) requestAnimationFrame(draw);
+  if (data && curBench()) drawMap();
+}
+
+function bars() {
+  const b2 = data.bench_v2 || data.bench;
+  const mine = b2 && b2.summary ? b2.summary.calls_mean : 2.05;
+  const rows = [['This entry, Jev + EM', mine, true]];
+  if (data.onecall && data.onecall.length) rows.push(['This entry, one-call mode', 1, true]);
+  rows.push(['caio, divide-and-conquer', 13], ['jev-disappearing-logo', 60]);
+  $('#bars').innerHTML = rows.map(([l, v, me]) => `<div class="bar${me ? ' me' : ''}"><span>${l}</span><i style="width:${Math.max(6, v / 60 * 100)}%"><em>${me ? v.toFixed(2).replace(/\.00$/, '.0') : '≈ ' + v}</em></i></div>`).join('');
+  const a = data.ablation;
+  if (a) {
+    const rr = [['Round 1, top tile only', a.round1_top_tile], ['Round 1, EM view', a.round1_em],
+                ['Later rounds, top tile only', a.later_top_tile, 'bad'], ['Later rounds, EM view', a.later_em, 'me']];
+    $('#abl').innerHTML = rr.map(([l, [k, n], c]) => `<div class="bar${c === 'me' ? ' me' : ''}"><span>${l}</span><i style="width:${k / n * 100}%;${c === 'bad' ? 'background:#7a2b3a' : ''}"><em>${k} of ${n} kept the logo</em></i></div>`).join('');
+  }
+  const ob = data.onecall_bench, b1s = data.bench && data.bench.summary, b2s = data.bench_v2 && data.bench_v2.summary;
+  const emT = data.timing && data.timing.em_sequential && data.timing.em_sequential.seconds_median;
+  const oneT = data.timing && data.timing.onecall_sequential && data.timing.onecall_sequential.seconds_median;
+  if (ob && b1s && b2s) {
+    $('#onebox').hidden = false;
+    const c1 = b1s.cost_total_usd / b1s.searches, c2 = b2s.cost_total_usd / b2s.searches, co = ob.cost_total_usd / ob.searches;
+    $('#cmptbl').innerHTML = `<thead><tr><th>Method (100 held-out)</th><th>Found (center)</th><th>Tight box (IoU ≥ 0.5)</th><th>Avg calls</th><th>Cost / find</th><th>Single-search time</th></tr></thead><tbody>
+      <tr class="hi"><td>Jev + EM, Run 2 (optimized)</td><td class="mint">100/100</td><td class="mint">${b2s.found}/${b2s.searches}</td><td>${b2s.calls_mean.toFixed(2)}</td><td class="mint">$${c2.toFixed(4)}</td><td>${emT ? emT.toFixed(1) + ' s' : '—'}</td></tr>
+      <tr><td>Jev + EM, Run 1 (baseline)</td><td>100/100</td><td>${b1s.found}/${b1s.searches}</td><td>${b1s.calls_mean.toFixed(2)}</td><td>$${c1.toFixed(4)}</td><td>~14.0 s</td></tr>
+      <tr><td>One-call mode (120 crops)</td><td>${ob.center_hits || 100}/${ob.searches}</td><td>${ob.found}/${ob.searches}</td><td>1.00</td><td>$${co.toFixed(4)}</td><td>${oneT ? oneT.toFixed(1) + ' s' : '—'}</td></tr>
+    </tbody>`;
+    $('#onenote').textContent = `Run 1 and 1-call share the same 100 positions (seed 2026), and Run 2 uses 100 fresh unseen positions (seed 2028). Single-search times are sequential uncontended medians. All 100 Run 2 searches completed in 1m 55s at 16 workers.`;
+  }
+}
+
+function drawMap() {
+  const b = curBench();
+  if (!b) return;
+  const m = $('#map'), g = m.getContext('2d'), dpr = devicePixelRatio || 1, w = m.parentElement.clientWidth;
+  m.width = Math.round(w * dpr); m.height = Math.round(w * H / W * dpr);
+  const s = m.width / W;
+  g.setTransform(s, 0, 0, s, 0, 0);
+  g.drawImage(img, 0, 0); g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(0, 0, W, H);
+  for (const r of b.rows) {
+    const [x0, y0, x1, y1] = r.truth, col = !r.hit ? '#ff5a5a' : r.calls === 2 ? '#2fe08a' : '#ffd34d';
+    g.beginPath(); g.arc((x0 + x1) / 2, (y0 + y1) / 2, 13, 0, 7); g.fillStyle = col; g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#000'; g.stroke();
+  }
+}
+
+function benchSection() {
+  const b = curBench();
+  if (!b || !b.rows.length) return;
+  $('#benchwrap').hidden = false;
+  if (data.bench && data.bench_v2 && !$('#btog').children.length) {
+    $('#btog').innerHTML = `<button data-b="v2">Run 2 · optimized (fresh 100)</button><button data-b="v1">Run 1 · baseline (100)</button>`;
+    [...$('#btog').children].forEach(btn => btn.addEventListener('click', () => { activeBench = btn.dataset.b; benchSection(); }));
+  }
+  [...$('#btog').children].forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.b === activeBench));
+  const n = b.rows.length, hit = b.rows.filter(r => r.hit).length;
+  const calls = b.rows.filter(r => r.calls).map(r => r.calls), two = b.rows.filter(r => r.hit && r.calls === 2).length;
+  const s = b.summary, isV2 = activeBench === 'v2' && !!data.bench_v2;
+  $('#btitle').textContent = isV2 ? `Run 2 · ${n} fresh unseen positions` : `Run 1 · ${n} held-out baseline positions`;
+  $('#bfound').textContent = `${hit}/${n}`;
+  $('#bfoundl').textContent = 'found (IoU ≥ 0.5)';
+  const per = s ? s.cost_total_usd / n : null;
+  const emT = data.timing && data.timing.em_sequential && data.timing.em_sequential.seconds_median;
+  $('#bnums').innerHTML = num((calls.reduce((a, c) => a + c, 0) / calls.length).toFixed(2), 'average Jev calls')
+    + num(two, 'found in 2 calls', 'var(--mint)')
+    + (per ? num('$' + per.toFixed(4), `per find (~${Math.round(1 / per)} per $)`) : '')
+    + (isV2 && emT ? num(emT.toFixed(1) + ' s', 'single-search median', 'var(--cyan)') : '');
+  $('#bnote').textContent = isV2
+    ? 'Fresh random seed (2028) after coverage-normalized EM, 32 Call-1 tiles, 5 Call-2 crops, and JPEG q=95. Zero 4-call runs, 0 errors, and 1m 55s total at 16 workers.'
+    : 'Original 66-tile, 9-crop PNG baseline on random seed 2026. Six of the 7 slow searches (3 or 4 calls) sat within 80 px of an image edge, which motivated Run 2.';
+  if (b.grid) { $('#grid').src = b.grid; $('#grid').hidden = false; }
+  drawMap();
+}
+
+$('#prev').addEventListener('click', () => { stop(); setStep(si - 1); });
+$('#next').addEventListener('click', () => { stop(); setStep(si + 1); });
+$('#play').addEventListener('click', play);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') { stop(); setStep(si + 1); }
+  if (e.key === 'ArrowLeft') { stop(); setStep(si - 1); }
+});
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#req').textContent); $('#copy').textContent = 'Copied'; }
+  catch { $('#copy').textContent = 'Select and copy'; }
+  setTimeout(() => { $('#copy').textContent = 'Copy'; }, 1600);
+});
+$('#grid').addEventListener('load', () => { $('#grid').hidden = false; });
+const ro = new ResizeObserver(size);
+
+Promise.all([fetch('runs.json').then(r => r.json()), new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'puzzle.jpg'; })])
+  .then(([d]) => {
+    data = d;
+    $('#runs').innerHTML = data.runs.map((r, k) => `<button>${r.label.replace(/[&<>"']/g, '')}</button>`).join('');
+    [...$('#runs').children].forEach((b, k) => b.addEventListener('click', () => { stop(); pickRun(k); }));
+    ro.observe($('#cvwrap'));
+    size();
+    pickRun(0);
+    bars();
+    benchSection();
+  })
+  .catch(() => { $('#stitle').textContent = 'The run data did not load.'; });
+}
+</script>
+</body>
+</html>

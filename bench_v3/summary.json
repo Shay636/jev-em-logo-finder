@@ -1,0 +1,20 @@
+{
+ "searches": 100,
+ "found": 100,
+ "calls_mean": 2.05,
+ "calls_hist": {
+  "2": 95,
+  "3": 5
+ },
+ "iou_mean_hits": 0.776,
+ "cost_total_usd": 0.1544,
+ "cost_mean_usd": 0.00154,
+ "errors": 0,
+ "retries": 1,
+ "seconds_median": 18.5,
+ "seconds_mean": 17.92,
+ "seconds_min": 3.1,
+ "seconds_max": 30.1,
+ "api_seconds_median": 18.09,
+ "api_seconds_mean": 17.45
+}
